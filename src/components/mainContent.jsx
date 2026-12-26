@@ -1,5 +1,6 @@
 import { Music,Plus } from "lucide-react"
-function mainContent(){
+
+function MainContent(){
     return(
         <main className="flex-1 bg-[#121212] text-white p-8 overflow-y-auto">
             {/*header*/}
@@ -43,4 +44,6 @@ function mainContent(){
             </section>
         </main>
     )
-}export default mainContent
+}
+
+export default MainContent;
