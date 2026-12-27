@@ -1,53 +1,85 @@
 import{Play,
+    Pause,
     SkipBack,
     SkipForward,
     Volume2,
     Shuffle,
-    Repeat
+    Repeat,
+
 } from "lucide-react";
-function Player(){
+
+function formatTime(time){
+    if(!Number.isFinite(time)) return "0.00";
+    const minutes = Math.floor(time/60);
+    const seconds = Math.floor(time%60);
+    return `${minutes}:${seconds.toString().padStart(2,0)}`;
+
+}
+function Player({
+    currentSong,
+    isPlaying,
+    togglePlay,
+     nextSong,
+    previousSong,
+    currentTime,
+    duration,
+     onSeek}){
 return(
-    <footer className="h-24 bg-black border -t border-gray-800 text-white flex items-center justify-between px-6">
-        {/*song information*/}
-        <div className="flex item-center gap-3 w-1/4">
-        <div className="w-14 h-14 bg-[#242424] rounded flex items-center justify-center">
-            <Play size = {24}className="text-green-500" />
-
-        </div>
-        <div>
-            <h4 className="font-semibold text-sm">no song playing</h4>
+   <footer className="h-24 bg-black border-t border-gray-800 text-white flex items-center justify-between px-6">
+    {/*song infomation*/}
+    <div className="flex items-center gap-3 w-1/4 min-w-0">
+    <div className="w-14 h-14 bg-[#242424] rounded flex items-center juster-center shrink-0">
+        <Volume2 size={24} className="text-green-500" />
+    </div>
+    <div className="min-w-0">
+        <h4 className="font-semibold text-sm truncate">
+            {currentSong?.title || "No song playing"}
+            </h4>
             <p className="text-gray-400 text-xs">
-                select a song to begin
+                {currentSong?.artist || "select a song"}
             </p>
-        </div>
-        </div>
-        {/*playback Controls*/}
-        <div className="flex flex-col items-center gap-2 w-2/4">
-        <div className="flex items-center gap-6">
-            <Shuffle size ={18} className="text-gray-400 cursor-pointer" />
-            <SkipBack size= {22} className="cursor-pointer"/>
-            <button className="bg-white text-black rounded-full p-2">
-                <Play size= {20} fill= "black "/>
-            
-            </button>
-            <SkipForward size ={22} className="cursor-pointer"/>
-            <Repeat size ={18} className="text-gray-400 cursor-pointer" />
 
-        </div>
-        {/*progress bar*/}
-        <div className="flex items-centre gap-3 w-full max-w-lg">
-            <span className="text-xs text-gray-400">0:00</span>
-            <div className="h-1 bg-gray-600rounded-full flex-1">
-                <div className="h-1 bg-green-500 rounded-full w-0"></div></div>
+    </div>
+    </div>
+    {/*playback controls*/}
+    <div className="flex flex-col item-center gap-2 w-2/4">
+    <div className ="flex items-center gap-6">
+        <button onClick={previousSong}>
+            <SkipBack size ={22} />
 
-            </div>
-            <span classname="text-xs text-gray-400">0:00</span>
-        </div>
-        {/*volume*/}
-        <div className="flex items-center gap-3 w-1/4 justify-end">
-        <Volume2 size={20}/>
-        <div className="w-24 h-1 bg-gray-600 rounded-full"></div>
-        </div>
-    </footer>
+        </button>
+        <button
+        onClick={togglePlay}
+        className="bg-white text-black rounded-full p-2 hover:scale-105">
+            {isPlaying 
+            ?<Pause size={20} fill="black" />
+            :<play size={20} fill="black" />
+            }
+        </button>
+        <button onClick={nextSong}>
+            <SkipForward size={22}/>
+        </button>
+    </div>
+    {/*progress bar*/}
+    <div className = "flex items-center gap-3 w-full max-w-lg">
+        <span className="text-xs text-gray-400">
+            {formatTime(currentTime)}
+        </span>
+        <input
+        type="range"
+        min="0"
+        max={duration ||0}
+        value={Math.min(currentTime,duration || 0)}
+        className="flex-1 accent-green-500 cursor-pointer" />
+        <span className="text-xs text-gray-400">
+            {formatTime(duration)}
+        </span>
+    </div>
+    </div>
+    {/*volume display- functionality come next*/}
+    <div className="flex items-center gap-3 w-1/4 justify-end">
+    <Volume2 size={20} />
+    </div>
+   </footer>
 );
 } export default Player
