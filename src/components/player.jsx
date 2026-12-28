@@ -1,10 +1,12 @@
-import{Play,
+import{
+    Play,
     Pause,
     SkipBack,
     SkipForward,
     Volume2,
     Shuffle,
     Repeat,
+    Repeat1
 
 } from "lucide-react";
 
@@ -12,7 +14,7 @@ function formatTime(time){
     if(!Number.isFinite(time)) return "0.00";
     const minutes = Math.floor(time/60);
     const seconds = Math.floor(time%60);
-    return `${minutes}:${seconds.toString().padStart(2,0)}`;
+    return `${minutes}:${seconds.toString().padStart(2,"0")}`;
 
 }
 function Player({
@@ -23,7 +25,13 @@ function Player({
     previousSong,
     currentTime,
     duration,
-     onSeek}){
+     onSeek,
+     volume,
+     onVolumeChange,
+     isShuffle,
+     onShuffle,
+     repeatMode,
+     onRepeat}){
 return(
    <footer className="h-24 bg-black border-t border-gray-800 text-white flex items-center justify-between px-6">
     {/*song infomation*/}
@@ -44,21 +52,44 @@ return(
     {/*playback controls*/}
     <div className="flex flex-col item-center gap-2 w-2/4">
     <div className ="flex items-center gap-6">
+       {/*shuffle*/}
+       <button
+       onClick={onShuffle}
+       title="shuffle"
+       className={isShuffle?"text-green-500":"text-gray-400"}>
+        <Shuffle size={19} />
+       </button>
+       
+       
         <button onClick={previousSong}>
             <SkipBack size ={22} />
 
         </button>
+        {/*play/pause*/}
         <button
         onClick={togglePlay}
         className="bg-white text-black rounded-full p-2 hover:scale-105">
             {isPlaying 
             ?<Pause size={20} fill="black" />
-            :<play size={20} fill="black" />
+            :<Play size={20} fill="black" />
             }
         </button>
         <button onClick={nextSong}>
             <SkipForward size={22}/>
-        </button>
+        </button> 
+
+        {/*repeat song*/}
+        <button
+        onClick={onRepeat}
+        title={`repeat:${repeatMode}`}
+        className={repeatMode !=="off" ? "text-green-500" : "text-gray-400"}>
+            
+            {repeatMode === "one"
+            ?<Repeat1 size={19} />
+            :<Repeat size={19} />
+        }
+      </button>
+
     </div>
     {/*progress bar*/}
     <div className = "flex items-center gap-3 w-full max-w-lg">
@@ -70,15 +101,24 @@ return(
         min="0"
         max={duration ||0}
         value={Math.min(currentTime,duration || 0)}
+        onChange={event=>onSeek(Number(event.target.value))}
         className="flex-1 accent-green-500 cursor-pointer" />
         <span className="text-xs text-gray-400">
             {formatTime(duration)}
         </span>
     </div>
     </div>
-    {/*volume display- functionality come next*/}
+    {/*volume controls*/}
     <div className="flex items-center gap-3 w-1/4 justify-end">
     <Volume2 size={20} />
+    <input
+    type="range"
+    min="0"
+    max="1"
+    step="0.01"
+    value={volume}
+    onChange={event=>onVolumeChange(Number(event.target.value))}
+    className="w-24 accent-green-500 cursor-pointer" />
     </div>
    </footer>
 );

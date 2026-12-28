@@ -2,7 +2,7 @@ import { useState,useRef,useEffect } from "react";
 import Sidebar from "./components/sidebar";
 import MainContent from "./components/mainContent";
 import Player from "./components/player";
-
+import jsmediatags from "jsmediatags";
 function App(){
   //stores all imporrted music
   const[songs,setSongs] = useState([]);
@@ -10,9 +10,12 @@ function App(){
   const[currentIndex,setCurrentIndex] = useState(0);
 //tracks whether the music is playing
 const[isPlaying,setIsPlaying] =  useState(false)
-
+const [volume, setVolume]=useState(0.7);
+const[isShuffle,setIsShuffle] = useState(false);
+const[repeatMode,setRepeatMode] = useState("off")
 //track playback time
 const[duration,setDuration] = useState(0);
+const[currentTime,setCurrentTime] = useState(0);
 
 //gives us access to the actual audio element
 const audioRef = useRef(null);
@@ -50,7 +53,21 @@ function togglePlay(){
 //play next song
 function nextSong(){
   if (songs.length === 0) return;
-  setCurrentIndex(previous =>(previous + 1)% songs.length);
+  if(isShuffle && songs.length>1){
+    let randomIndex;
+
+    do{
+      randomIndex = Math.floor(Math.random()*songs.length);
+    }while(randomIndex===currentIndex)
+    setCurrentIndex(randomIndex);
+  }else{
+    if (repeatMode==="off" && currentIndex === songs.length-1){
+      setIsPlaying(false);
+      return;
+    }
+    setCurrentIndex(previous =>
+      (previous+1)%songs.length);
+  }
   setIsPlaying(true);
 }
 //play previous song
@@ -62,6 +79,7 @@ function previousSong(){
   }
   setCurrentIndex(previous =>(previous -1 + songs.length)% songs.length);
   setIsPlaying(true);
+}
   //controll  the audio element
   useEffect(()=>{
   const audio =audioRef.current;
@@ -73,7 +91,7 @@ function previousSong(){
     setDuration(0);
     return;
   }
-  if(audio.getAttribut("src")!==currentSong.url){
+  if(audio.getAttribute("src") !== currentSong.url){
     audio.src = currentSong.url;
     audio.load();
   }
@@ -84,9 +102,21 @@ function previousSong(){
     });
   }else{
     audio.pause();
-  }[currentSong,isPlaying]
-);
-}
+  }
+},[currentSong,isPlaying]);
+
+useEffect(()=>{
+  if(audioRef.current){
+    audioRef.current.volume =volume;
+  }
+},[volume]);
+
+useEffect(()=>{
+  if(audioRef.current){
+    audioRef.current.loop = repeatMode === "one";
+
+  }
+},[repeatMode]);
   return(
     <div className="h-screen flex flex-col bg-black">
       <div className="flex flex-1 overflow-hidden">
@@ -110,6 +140,18 @@ function previousSong(){
         previousSong ={previousSong}
         currentTime = {currentTime}
         duration = {duration}
+        volume={volume}
+        onVolumeChange={setVolume}
+        isShuffle={isShuffle}
+        onShuffle={() =>setIsShuffle(previous => !previous)}
+        repeatMode={repeatMode}
+        onRepeat={()=>{
+          setRepeatMode(previous=>{
+            if (previous ==="off") return "all";
+            if(previous === "all") return "one";
+            return "off";
+          });
+        }}
         onSeek = {value =>{
           if(audioRef.current){
             audioRef.current.currentTime = value;
