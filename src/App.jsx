@@ -22,21 +22,46 @@ const audioRef = useRef(null);
 //get currently slected song 
 const currentSong = songs[currentIndex] ||null
 
+function getArtwork(file){
+  return new Promise(resolve=>{
+jsmediatags.read(file,{
+  onSuccess:result =>{
+    const picture= result.tags.picture;
+
+    if(!picture){
+      resolve(null);
+      return;
+    }
+    const imageBlob = new Blob(
+      [new Uint8Array(picture.data)],
+      {type:picture.formart}
+    );
+    resolve(URL.createObjectURL(imageBlob));
+  },
+  onError:()=>resolve(null)
+})
+  });
+}
+
 //import music files
-function handleImport(event){
+async function handleImport(event){
   const files =Array.from(event.target.files);
-const importedSongs = files
+const importedSongs = await Promise.all(
+  files
 .filter(file =>file.type.startsWith("audio/"))
-.map(file =>({
+.map(async file =>({
   id:crypto.randomUUID(),
   title: file.name.replace(/\.[^/.]+$/,""),
   artist:"unkown Artists",
   url:URL.createObjectURL(file),
+  artWork:await getArtwork(file),
   file:file
-}));
+}))
+);
 setSongs(previousSongs =>[
   ...previousSongs, 
-  ...importedSongs]);
+  ...importedSongs
+]);
   event.target.value = "";
 
 }
