@@ -36,8 +36,16 @@ return(
    <footer className="h-24 bg-black border-t border-gray-800 text-white flex items-center justify-between px-6">
     {/*song infomation*/}
     <div className="flex items-center gap-3 w-1/4 min-w-0">
-    <div className="w-14 h-14 bg-[#242424] rounded flex items-center juster-center shrink-0">
+    <div className="w-14 h-14 bg-[#242424] rounded  overflow-hidden flex items-center juster-center shrink-0">
+      {currentSong?.artwork ?(
+        <img
+        src={currentSong.artwork}
+        alt={currentSong.artwork}
+        className="w-full h-full object-cover" />
+      ):(
+
         <Volume2 size={24} className="text-green-500" />
+      )}
     </div>
     <div className="min-w-0">
         <h4 className="font-semibold text-sm truncate">

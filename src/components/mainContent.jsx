@@ -81,11 +81,18 @@ function MainContent({ songs, onImport, onPlay, currentIndex }) {
               >
 
                 <div className="flex items-center gap-4">
+                  {song.artwork?(
+                    <img
+                    src={song.artwork}
+                    alt={song.title}
+                    className="w-12 h-12 rounded object-cover" />
 
+                  ):(
                   <Music
                     size={24}
                     className="text-green-500"
                   />
+                  )}
 
                   <div>
                     <h4 className={`font-semibold ${
