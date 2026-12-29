@@ -21,6 +21,96 @@ const[currentTime,setCurrentTime] = useState(0);
 const audioRef = useRef(null);
 //get currently slected song 
 const currentSong = songs[currentIndex] ||null
+const[playlists,setPlaylists]= useState(()=>{
+  return JSON.parse(localStorage.getItem("wavePlaylist")||"[]");
+});
+const[likedSongs,setLikedSongs] = useState(()=>{
+  return JSON.parse(localStorage.getItem("waveLikedSongs")||"[]");
+});
+const[recentlyPlayed,setRecentlyPlayed] = useState(()=>{
+  return JSON.parse(localStorage.getItem("waveRecentlyPlayed")||"[]");
+});
+
+useEffect(()=>{
+  localStorage.setItem(
+    "wavePlaylists",
+    JSON.stringify(playlists)
+  );
+},[playlists]);
+useEffect(()=>{
+  localStorage.setItem("waveLikedSongs",
+    JSON.stringify(likedSongs)
+  );
+},[likedSongs])
+useEffect(()=>{
+  localStorage.setItem(
+    "waveRecentlyPlayed",
+    JSON.stringify(recentlyPlayed)
+  );
+},[recentlyPlayed])
+ 
+function createPlaylist(){
+  const name = prompt("enter playlist name:");
+
+  if(!name ||!name.trim()) return;
+  const newPlaylist ={
+    id:crypto.randomUUID(),
+    name:name.trim(),
+    songIds:[]
+  };
+  setPlaylists(previous =>[
+    ...previous,
+    newPlaylist
+  ]);
+}  
+
+//aading a song to the playlist
+function addSongToPlaylist(playlistId,songId){
+  setPlaylists(previous=>
+    previous.map(playlist => {
+      if(playlist.id !== playlistId){
+        return playlist;
+      }
+      if(playlist.songIds.includes(songId)){
+        return playlist;
+      }
+      return{
+        ...playlist,
+        songIds:[...playlist.songIds,songId]
+      };
+    })
+  );
+}
+//adding song to like
+function toggleLike(songId){
+  setLikedSongs(previous =>{
+    if (previous.includes(songId)){
+      return previous.filter(id => id!== songId);
+    }
+    return[...previous,songId];
+  });
+}
+
+//deleting a playlist
+function deletePLaylist(playlistId){
+  setPlaylists(previous => 
+    previous.filter(
+      playlist =>playlist.id !== playlistId
+    )
+  );
+}
+//tracked recently played songs
+function playSong(index){
+  setCurrentIndex(index);
+  setIsPlaying(true);
+
+  const songId = songs[index].id;
+
+  setRecentlyPlayed(previous =>[
+    songId,
+    ...previous.filter(id =>id !==songId)
+  ].slice(0,10));
+}
 
 function getArtwork(file){
   return new Promise(resolve=>{
@@ -50,7 +140,7 @@ const importedSongs = await Promise.all(
   files
 .filter(file =>file.type.startsWith("audio/"))
 .map(async file =>({
-  id:crypto.randomUUID(),
+  id:`${file.name}-${file.size}-${file.lastModified}`,
   title: file.name.replace(/\.[^/.]+$/,""),
   artist:"unkown Artists",
   url:URL.createObjectURL(file),
@@ -149,11 +239,17 @@ useEffect(()=>{
         <MainContent
         songs={songs}
         onImport ={handleImport}
-        onPlay={index =>{
-          setCurrentIndex(index);
-          setIsPlaying(true);
-        }}
+        onPlay={playSong}
         currentIndex={currentIndex}
+        playlists={playlists}
+        onCreatePlaylist={createPlaylist}
+        onDeletePlaylist={deletePLaylist}
+        onAddToPlaylist={addSongToPlaylist}
+
+        likedSongs={likedSongs}
+        onToggleLike={toggleLike}
+
+        recentlyPlayed={recentlyPlayed}
         
         />
         </div>
