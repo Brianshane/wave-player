@@ -1,16 +1,79 @@
-# React + Vite
+# Wave Player
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Wave Player is a browser-based music player built with React and Vite. Import local audio files, browse embedded metadata and artwork, organize songs into playlists, and control playback from a responsive player interface.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Import multiple local audio files
+- Persist imported songs and artwork in IndexedDB
+- Read song title, artist, album, and embedded artwork with `jsmediatags`
+- Play, pause, skip, shuffle, repeat, and adjust playback volume
+- Seek through tracks with a progress slider
+- Search songs by title or artist
+- Create and delete playlists
+- Add songs to playlists
+- Mark and browse liked songs
+- View recently played songs
+- Restore the music library between sessions
+- Responsive desktop and mobile layouts
 
-## React Compiler
+## Supported Audio Formats
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Wave Player accepts files through the browser's audio file picker and includes explicit filtering for MP3, WAV, OGG, M4A, and FLAC files.
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React 19
+- Vite 8
+- Tailwind CSS 4
+- IndexedDB through `idb`
+- `jsmediatags`
+- Lucide React icons
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+
+### Installation
+
+```bash
+npm install
+```
+
+### Development
+
+```bash
+npm run dev
+```
+
+Open the local URL printed by Vite in your browser.
+
+### Production Build
+
+```bash
+npm run build
+```
+
+Preview the production build locally:
+
+```bash
+npm run preview
+```
+
+## Data Storage
+
+Imported audio files, metadata, and embedded artwork are stored in the browser's IndexedDB database. Playlists, liked songs, and recently played song IDs are stored in `localStorage`.
+
+Clearing browser site data removes the saved library and preferences.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create a production build |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build |
