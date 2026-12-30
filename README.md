@@ -76,6 +76,24 @@ The application starts through the Vite document and React bootstrapping flow:
 
 When debugging a feature, start with `App` to trace shared state and callbacks, then follow the callback into `MainContent` or `Player`.
 
+## Project Structure
+
+```text
+wave-player/
+├── public/                 # Static assets
+├── src/
+│   ├── assets/             # Images and bundled assets
+│   ├── components/         # Sidebar, library, and player UI
+│   ├── database/           # IndexedDB access functions
+│   ├── App.jsx             # Application state and playback coordination
+│   ├── App.css             # App-specific styles
+│   ├── index.css           # Global styles
+│   └── main.jsx            # React entry point
+├── index.html              # Vite HTML entry document
+├── vite.config.js          # Vite plugins and devtools configuration
+└── package.json            # Dependencies and npm scripts
+```
+
 ## Execution Flow
 
 ### Application startup
@@ -153,6 +171,35 @@ When debugging a feature, start with `App` to trace shared state and callbacks, 
 Imported audio files, metadata, and embedded artwork are stored in the browser's IndexedDB database. Playlists, liked songs, and recently played song IDs are stored in `localStorage`.
 
 Clearing browser site data removes the saved library and preferences.
+
+## Browser Compatibility
+
+Use a current desktop or mobile browser with support for IndexedDB, `localStorage`, the Web Audio HTML element, and the required audio codec. Private browsing modes, storage restrictions, disabled browser storage, or unavailable codecs may prevent the library from persisting or playing correctly. Audio codec support is browser-dependent; a format listed above may not play in every browser.
+
+## Known Limitations
+
+- The music library and preferences are local to the current browser and origin; they are not synchronized across devices or browsers.
+- Clearing site data or using private browsing may remove imported songs or saved preferences.
+- Storage quota limits can prevent large libraries or embedded artwork from being saved.
+- There is no visible loading state or individual-song deletion control in the current UI.
+- `deleteSong()` is implemented in [src/database/musicDB.js](src/database/musicDB.js), but it is not currently called by the interface.
+- `isLibraryLoaded` is stored in `App` but is not currently used to render loading or empty-state behavior.
+- The recent-history sort and title/artist search contain known code issues that should be corrected before they are treated as fully reliable.
+- The sidebar is presentation-only in several places and is not yet connected to the library view controls.
+- No automated test suite or test npm script is currently included. Vitest is installed, but test coverage for imports, metadata, storage, playlists, search, and playback has not been added.
+- No screenshots or recorded demo are currently included in the README.
+- No license file or license is currently specified for the project.
+
+## Testing
+
+Run linting and a production build as the available verification checks:
+
+```bash
+npm run lint
+npm run build
+```
+
+Automated unit and integration tests have not yet been added. Suggested coverage should include file filtering, metadata fallback, IndexedDB restoration, object URL cleanup, playlist updates, liked songs, search, recently played songs, and playback controls.
 
 ## Scripts
 
