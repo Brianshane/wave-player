@@ -242,9 +242,9 @@ function MainContent({
                     
                     {/*song information*/}
                 <div className="flex items-center gap-4" min-w-0>
-                  {song.artwork?(
+                  {song.artworkUrl ?(
                     <img
-                    src={song.artwork}
+                    src={song.artworkUrl}
                     alt={song.title}
                     className="w-12 h-12 rounded object-cover" />
 

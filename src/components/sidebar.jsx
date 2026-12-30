@@ -1,7 +1,7 @@
 import {Home,Search,Library,Plus,Heart} from "lucide-react"
 function Sidebar (){
     return(
-        <aside className="w-64 bg-black text-gray-300 p-6 flex flex-col gap-8">
+        <aside className="hidden md:flex w-64 shrink-0 bg-black text-gray-300 p-6 flex-col gap-8">
             {/*application logo */}
             <h1 className="text-2xl font-bold text-green-500">wavePlayer
 

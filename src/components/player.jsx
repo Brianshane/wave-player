@@ -33,14 +33,14 @@ function Player({
      repeatMode,
      onRepeat}){
 return(
-   <footer className="h-24 bg-black border-t border-gray-800 text-white flex items-center justify-between px-6">
+   <footer className="min-h-24 bg-black border-t border-gray-800 text-white flex items-center justify-between px-3 md:px-6 gap-2">
     {/*song infomation*/}
     <div className="flex items-center gap-3 w-1/4 min-w-0">
     <div className="w-14 h-14 bg-[#242424] rounded  overflow-hidden flex items-center juster-center shrink-0">
-      {currentSong?.artwork ?(
+      {currentSong?.artworkUrl ?(
         <img
-        src={currentSong.artwork}
-        alt={currentSong.artwork}
+        src={currentSong.artworkUrl}
+        alt={currentSong.artworkUrl}
         className="w-full h-full object-cover" />
       ):(
 
@@ -117,7 +117,7 @@ return(
     </div>
     </div>
     {/*volume controls*/}
-    <div className="flex items-center gap-3 w-1/4 justify-end">
+    <div className="hidden sm:flex items-center gap-2 w-1/4 justify-end">
     <Volume2 size={20} />
     <input
     type="range"

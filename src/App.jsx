@@ -1,8 +1,10 @@
 import { useState,useRef,useEffect } from "react";
+import { saveSong,getAllSongs,deleteSong } from "./database/musicDB";
 import Sidebar from "./components/sidebar";
 import MainContent from "./components/mainContent";
 import Player from "./components/player";
 import jsmediatags from "jsmediatags";
+
 function App(){
   //stores all imporrted music
   const[songs,setSongs] = useState([]);
@@ -19,17 +21,83 @@ const[currentTime,setCurrentTime] = useState(0);
 
 //gives us access to the actual audio element
 const audioRef = useRef(null);
+//clean up temporary audio URLS in memory after the app closes
+const songsRef =useRef([]);
 //get currently slected song 
 const currentSong = songs[currentIndex] ||null
-const[playlists,setPlaylists]= useState(()=>{
-  return JSON.parse(localStorage.getItem("wavePlaylist")||"[]");
-});
-const[likedSongs,setLikedSongs] = useState(()=>{
-  return JSON.parse(localStorage.getItem("waveLikedSongs")||"[]");
-});
-const[recentlyPlayed,setRecentlyPlayed] = useState(()=>{
-  return JSON.parse(localStorage.getItem("waveRecentlyPlayed")||"[]");
-});
+
+//ensuring the local storage loads safer
+function getSavedData(key) {
+  try {
+    const savedData = localStorage.getItem(key);
+
+    if (!savedData || savedData === "undefined") {
+      return [];
+    }
+
+    const parsedData = JSON.parse(savedData);
+
+    return Array.isArray(parsedData) ? parsedData : [];
+  } catch (error) {
+    console.error(`Error loading ${key}:`, error);
+    return [];
+  }
+}
+
+
+
+const [playlists, setPlaylists] = useState(() =>
+  getSavedData("wavePlaylists")
+);
+
+const [likedSongs, setLikedSongs] = useState(() =>
+  getSavedData("waveLikedSongs")
+);
+
+const [recentlyPlayed, setRecentlyPlayed] = useState(() =>
+  getSavedData("waveRecentlyPlayed")
+);
+const [isLibraryLoaded,setIsLibraryLoaded] = useState(false);
+useEffect(()=>{
+  async function loadLibrary(){
+    try{
+      const savedSongs= await getAllSongs();
+      const songWithUrls =savedSongs.map(song =>({
+        ...song,
+        url:URL.createObjectURL(song.file),
+        artworkUrl:song.artworkBlob
+        ? URL.createObjectURL(song.artworkBlob)
+        :null
+      }));
+      setSongs(songWithUrls);
+    }
+    catch(error){
+      console.error("Could not load music library",error);
+    }
+    finally{
+      setIsLibraryLoaded(true);
+    }
+  }
+  loadLibrary();
+
+},[]);
+
+useEffect(()=>{
+  songsRef.current = songs;
+},[songs]);
+
+useEffect(()=>{
+  return ()=>{
+    songsRef.current.forEach(song=>{
+      URL.revokeObjectURL(song.url);
+
+      if(song.artworkUrl){
+        URL.revokeObjectURL(song.artworkUrl);
+      }
+    });
+  };
+},[]);
+
 
 useEffect(()=>{
   localStorage.setItem(
@@ -112,50 +180,82 @@ function playSong(index){
   ].slice(0,10));
 }
 
-function getArtwork(file){
-  return new Promise(resolve=>{
-jsmediatags.read(file,{
-  onSuccess:result =>{
-    const picture= result.tags.picture;
+function getSongMetadata(file){
+  return new Promise(resolve =>{
+    jsmediatags.read(file,{
+      onSuccess:result=>{
+        const tags =result.tags;
+        const picture =tags.picture;
 
-    if(!picture){
-      resolve(null);
-      return;
+        let artworkBlob=null;
+
+        if (picture){
+          artworkBlob= new Blob(
+            [new Uint8Array(picture.data)],
+            {type:picture.format}
+          );
+        }
+        resolve({
+          title:tags.title || file.name.replace(/\.[^/.]+$/,""),
+          artist:tags.artist ||"unknown Artists",
+          album:tags.album ||"unkwon album",
+          artworkBlob
+        });
+      },
+    
+    onError:()=>{
+      resolve({
+        title:file.name.replace(/\.[^/.]+$/,""),
+        artist:"unknown artist",
+        album:"unknown Album",
+        artworkBlob:null
+      });
     }
-    const imageBlob = new Blob(
-      [new Uint8Array(picture.data)],
-      {type:picture.formart}
-    );
-    resolve(URL.createObjectURL(imageBlob));
-  },
-  onError:()=>resolve(null)
-})
   });
+});
 }
 
 //import music files
 async function handleImport(event){
   const files =Array.from(event.target.files);
-const importedSongs = await Promise.all(
-  files
-.filter(file =>file.type.startsWith("audio/"))
-.map(async file =>({
-  id:`${file.name}-${file.size}-${file.lastModified}`,
-  title: file.name.replace(/\.[^/.]+$/,""),
-  artist:"unkown Artists",
-  url:URL.createObjectURL(file),
-  artWork:await getArtwork(file),
-  file:file
-}))
+  event.target.value ="";
+  const audioFiles = files.filter(file =>file.type.startsWith("audio/") ||
+/\.(mp3|wav|ogg|m4a|flac)$/i.test(file.name)
 );
-setSongs(previousSongs =>[
-  ...previousSongs, 
-  ...importedSongs
-]);
-  event.target.value = "";
-
+try{
+const importedSongs =await Promise.all(
+audioFiles.map(async file =>{
+  const metadata = await getSongMetadata(file);
+  return { 
+  id:crypto.randomUUID(),
+  ...metadata,
+  file,
+  url:URL.createObjectURL(file),
+  artworkUrl:metadata.artworkBlob
+  ?URL.createObjectURL(metadata.artworkBlob)
+  :null
+  };
+  })
+);
+await Promise.all(
+importedSongs.map(song=>{
+  const {
+  url,
+  artworkUrl,
+  ...storedSong}=song;
+  return saveSong(storedSong);
+})
+  );
+  setSongs(previous =>[
+    ...previous,
+    ...importedSongs
+    ]);
+} catch(error){
+ console.error("could not import music",error);
+ alert("something went wrong while importing your music");
 }
 
+}
 //play or pause
 function togglePlay(){
   if(!currentSong && songs.length >0){
@@ -234,7 +334,7 @@ useEffect(()=>{
 },[repeatMode]);
   return(
     <div className="h-screen flex flex-col bg-black">
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         <Sidebar />
         <MainContent
         songs={songs}
